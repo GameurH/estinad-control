@@ -17,9 +17,9 @@ export interface FilterSelect {
  * searchParams, so filters are shareable, bookmarkable, and SSR-fast.
  */
 export function Filters({
-  searchPlaceholder, searchKey = "q", selects = [],
+  searchPlaceholder, searchKey = "q", selects = [], showSearch = true,
 }: {
-  searchPlaceholder?: string; searchKey?: string; selects?: FilterSelect[];
+  searchPlaceholder?: string; searchKey?: string; selects?: FilterSelect[]; showSearch?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -47,23 +47,25 @@ export function Filters({
 
   return (
     <div className="hairline-b flex flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:px-6 lg:px-8" role="search">
-      <div className="hairline flex h-10 min-w-0 flex-1 items-center gap-2 bg-surface-2/50 px-3 focus-within:border-line-strong sm:h-9 sm:max-w-sm">
-        <Search size={13} className="shrink-0 text-faint" aria-hidden />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") push({ [searchKey]: q.trim() });
-          }}
-          onBlur={() => {
-            const current = params.get(searchKey) ?? "";
-            if (q.trim() !== current) push({ [searchKey]: q.trim() });
-          }}
-          placeholder={searchPlaceholder ?? "Search…"}
-          className="w-full bg-transparent text-sm text-ink placeholder:text-faint focus:outline-none"
-          aria-label={searchPlaceholder ?? "Search"}
-        />
-      </div>
+      {showSearch ? (
+        <div className="hairline flex h-10 min-w-0 flex-1 items-center gap-2 bg-surface-2/50 px-3 focus-within:border-line-strong sm:h-9 sm:max-w-sm">
+          <Search size={13} className="shrink-0 text-faint" aria-hidden />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") push({ [searchKey]: q.trim() });
+            }}
+            onBlur={() => {
+              const current = params.get(searchKey) ?? "";
+              if (q.trim() !== current) push({ [searchKey]: q.trim() });
+            }}
+            placeholder={searchPlaceholder ?? "Search…"}
+            className="w-full bg-transparent text-sm text-ink placeholder:text-faint focus:outline-none"
+            aria-label={searchPlaceholder ?? "Search"}
+          />
+        </div>
+      ) : null}
 
       {selects.map((s) => (
         <label key={s.name} className="flex items-center gap-2">

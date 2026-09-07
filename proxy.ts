@@ -44,6 +44,7 @@ export async function proxy(request: NextRequest) {
       "/licenses",
       "/devices",
       "/entitlements",
+      "/releases",
       "/provisioning",
       "/audit",
       "/operators",

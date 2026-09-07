@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Building2, CreditCard, KeyRound, LayoutGrid, MonitorSmartphone,
-  FileJson2, Rocket, ScrollText, ShieldCheck,
+  FileJson2, Package, Rocket, ScrollText, ShieldCheck,
 } from "lucide-react";
 
 /** Single source of truth for primary navigation (sidebar, mobile nav, command palette). */
@@ -12,6 +12,7 @@ export const NAV = [
   { href: "/apps", label: "Apps", hint: "App catalog & adoption", icon: LayoutGrid },
   { href: "/devices", label: "Devices", hint: "Bindings & validation", icon: MonitorSmartphone },
   { href: "/entitlements", label: "Entitlements", hint: "Signed snapshots", icon: FileJson2 },
+  { href: "/releases", label: "Releases", hint: "Publish & rollout", icon: Package },
   { href: "/provisioning", label: "Provisioning", hint: "New tenants & licenses", icon: Rocket },
   { href: "/audit", label: "Audit Log", hint: "Every action", icon: ScrollText },
 ] as const;
