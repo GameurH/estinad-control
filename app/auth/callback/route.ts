@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { safeNextPath } from "@/lib/safe-next";
 
 /**
  * OAuth callback (Google sign-in).
  * 1. Exchanges the PKCE code for a session (cookies set server-side)
  * 2. Enforces the platform-admin gate server-side — a Google account that is
  *    not in `platform_admins` is signed out immediately, never entering the app
- * 3. Redirects to `next` or /dashboard
+ * 3. Redirects to `next` when it is a path on this site, else /dashboard (CEN-5)
  */
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/dashboard";
+  const next = safeNextPath(searchParams.get("next"));
 
   if (!code) {
     return NextResponse.redirect(new URL("/login?error=oauth_failed", origin));

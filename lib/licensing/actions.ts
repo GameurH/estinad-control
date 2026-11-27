@@ -367,7 +367,7 @@ export async function rebuildEntitlementAction(input: {
   deviceHash: string;
 }): Promise<ActionResult & { result?: ActivateLicenseResult }> {
   try {
-    await requirePermission("manage_licenses");
+    const admin = await requirePermission("manage_licenses");
     if (!input.deviceHash.trim())
       return { ok: false, error: "A device hash is required to rebuild the entitlement." };
 
@@ -380,6 +380,14 @@ export async function rebuildEntitlementAction(input: {
     if (error) return fail(error, "Entitlement rebuild failed.");
     const result = (Array.isArray(data) ? data[0] : data) as ActivateLicenseResult;
     if (!result?.success) return { ok: false, error: result?.error ?? "Entitlement rebuild failed." };
+
+    // CEN-5: a rebuild changes the signed snapshot on record, so it is audited.
+    await audit({
+      tenantId: result.tenant_id ?? null,
+      action: "entitlement_rebuilt_via_control",
+      actor: admin,
+      details: { license_key: input.licenseKey, expires_at: result.expires_at ?? null },
+    });
 
     refresh();
     return { ok: true, message: "Entitlement snapshot rebuilt from the current commercial state.", result };
